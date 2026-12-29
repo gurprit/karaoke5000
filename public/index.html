@@ -1,14 +1,38 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Mic to Chromecast</title>
-    <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js"></script>
-    <script defer src="script.js"></script>
-</head>
-<body>
-    <h1>Live Mic to Chromecast</h1>
-    <button id="connectButton">Connect & Stream Audio</button>
-</body>
-</html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROJECT5K • Karaoke</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="script.js"></script>
+<main>
+<header>PROJECT<span>5K</span>　/　<b id="role">PHONE</b></header>
+<form id="pair"><input id="code" type="password" placeholder="Phone code" aria-label="Session code" required><button>Connect TV</button></form>
+<p id="status" role="status">Use the code from your LAN server.</p>
+<section id="tv" hidden>
+<h1 id="songTV">Sound check</h1>
+<div id="player"></div>
+<p id="videoState">Microphone receiver only</p>
+</section>
+<div id="phone" hidden>
+<section>
+<h1 id="song">Sound check</h1>
+<div class="row"><button id="play">Play</button><button id="pause">Pause</button><button id="stop">Stop session</button></div>
+<button id="mic" disabled>Enable microphone</button>
+<meter aria-label="Microphone level" id="level" max="1" value="0"></meter>
+<label>Vocal volume <output id="volume">15%</output><input type="range" min="0" max="100" value="15" id="gain"></label>
+<p id="notice" role="alert"></p>
+</section>
+<h2>YouTube karaoke</h2>
+<form id="search"><input id="query" placeholder="Song or artist" aria-label="Song or artist" required maxlength="150"><button>Search</button></form>
+<p id="message" role="status"></p><div id="results"></div><button id="more" hidden>Next page</button>
+</div>
+<details><summary>Engineering diagnostics</summary>
+<div id="settings">
+<label><input id="processed" type="checkbox"> Request echo and noise suppression</label>
+<label><input id="fast" type="checkbox" checked> Request minimum jitter buffer</label>
+<button id="click">Play test click on phone</button>
+</div>
+<pre id="stats"></pre><a id="export" download="project5k.json">Export report</a>
+</details>
+</main></html>
