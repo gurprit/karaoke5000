@@ -5,10 +5,14 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "bench": "node bench/pulses.js"
   },
   "dependencies": {
     "express": "^5.3.0",
     "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@roamhq/wrtc": "^0.10.0"
   }
 }
