@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PROJECT5K Cast lab</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<h1>Cast capability probe</h1>
+<button disabled id="launch">Launch registered receiver</button>
+<pre id="info">Waiting for Cast SDK…</pre>
+</main>
+<script>
+const output = document.getElementById('info')
+const launch = document.getElementById('launch')
+const id = new URLSearchParams(location.search).get('app')
+const sdk = document.createElement('script')
+sdk.onerror = ()=>output.textContent='Cast SDK unavailable'
+if(id && /^[A-Fa-f0-9]{8}$/.test(id)){
+  sdk.src='https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1'
+  window.__onGCastApiAvailable = ready=>{
+    if(!ready) return
+    const sender = cast.framework.CastContext.getInstance()
+    sender.setOptions({receiverApplicationId:id,autoJoinPolicy:chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED})
+    launch.disabled=false
+    output.textContent='Ready'
+    launch.onclick=()=>sender.requestSession().then(()=>output.textContent='Inspect TV',e=>output.textContent=String(e))
+  }
+} else {
+  launch.hidden=true
+  sdk.src='https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js'
+  sdk.onload=async()=>{
+    const result={device:navigator.userAgent}
+    try {
+      cast.framework.CastReceiverContext.getInstance().start({disableIdleTimeout:false})
+      result.caf=true
+      const audio=new AudioContext({latencyHint:'interactive'})
+      result.audio=audio.state
+      result.rate=audio.sampleRate
+      const peer=new RTCPeerConnection({iceServers:[]})
+      peer.addTransceiver('audio',{direction:'recvonly'})
+      result.opus=/opus/i.test((await peer.createOffer()).sdp)
+      peer.close()
+      await audio.close()
+    } catch(err){ result.failure=String(err) }
+    output.textContent=JSON.stringify(result,null,2)
+  }
+}
+document.head.append(sdk)
+</script>

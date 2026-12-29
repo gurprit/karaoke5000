@@ -27,6 +27,9 @@ public class Main extends Activity {
         address.setText(getPreferences(0).getString("host",""));
         box.addView(label);
         box.addView(address);
+        CheckBox fixture = new CheckBox(this);
+        fixture.setText("TV test video with clicks");
+        box.addView(fixture);
         for (boolean tv : new boolean[]{false,true}) {
             Button button = new Button(this);
             button.setText(tv ? "TV receiver" : "Phone microphone");
@@ -37,7 +40,7 @@ public class Main extends Activity {
                     return;
                 }
                 getPreferences(0).edit().putString("host",host).apply();
-                open(tv);
+                open(tv,fixture.isChecked());
             });
             box.addView(button);
         }
@@ -50,7 +53,7 @@ public class Main extends Activity {
     private boolean trusted(Uri uri) {
         return "https".equals(uri.getScheme()) && host.equalsIgnoreCase(uri.getHost()) && uri.getPort()==3000;
     }
-    private void open(boolean tv) {
+    private void open(boolean tv,boolean fixture) {
         web = new WebView(this);
         web.setFitsSystemWindows(true);
         web.getSettings().setJavaScriptEnabled(true);
@@ -83,7 +86,7 @@ public class Main extends Activity {
             }
         });
         setContentView(web);
-        web.loadUrl("https://"+host+":3000/"+(tv?"?tv":""));
+        web.loadUrl("https://"+host+":3000/"+(tv?(fixture?"?tv&fixture":"?tv"):""));
     }
     private void resolve(boolean allow) {
         if (pending==null) return;

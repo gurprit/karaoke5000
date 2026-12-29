@@ -5,9 +5,16 @@ const role = tv ? 'tv':'phone'
 $('role').textContent = role.toUpperCase()
 $('code').placeholder = tv ? 'Receiver code':'Phone code'
 $('pair').querySelector('button').textContent = tv ? 'Start receiver':'Connect TV'
-$('settings').hidden = !tv ? false:true
+$('settings').hidden = tv
 $('tv').hidden = !tv
 let ws, pc, sender, stream, context, volume, meter, probe, token, selected
+const fixture = tv && new URLSearchParams(location.search).has('fixture')
+if(fixture) {
+  $('fixture').hidden = false
+  $('fixture').src = '/check.webm'
+  $('fixture').onplaying = ()=>playback('Fixture playing')
+  $('fixture').onpause = ()=>playback('Fixture paused')
+}
 let started, pong, report = {}, generation = 0, player, video
 const send = data => {
   if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(data))
@@ -21,6 +28,7 @@ function stopMic() {
   meter?.disconnect()
   meter = null
   $('level').value = 0
+  $('notice').textContent = ''
   $('mic').className = ''
   $('mic').textContent = 'Enable microphone'
   $('processed').disabled = false
@@ -37,7 +45,12 @@ function end(reason) {
   pc = sender = null
   context?.close()
   context = volume = probe = null
+  $('fixture').pause()
   player?.stopVideo?.()
+  player?.destroy?.()
+  player = null
+  $('songTV').textContent = 'Sound check'
+  $('videoState').textContent = 'No active session'
   video = null
   $('pair').hidden = false
   $('phone').hidden = true
@@ -80,7 +93,11 @@ async function handle(m) {
   }
   if (m.paired) {
     started = Date.now()
+    $('status').textContent = 'Negotiating direct audio…'
     const peer = pc = new RTCPeerConnection({iceServers:[]})
+    setTimeout(()=>{
+      if(peer===pc && peer.connectionState!=='connected') end('No direct route. Check LAN isolation and UDP.')
+    },15000)
     peer.onicecandidate = e=>{if(e.candidate && peer===pc) send({candidate:e.candidate})}
     peer.onconnectionstatechange = ()=>{
       if(peer!==pc) return
@@ -129,7 +146,13 @@ async function handle(m) {
     if ('jitterBufferTarget' in rx) rx.jitterBufferTarget = m.value ? 0:null
     report.targetMs = rx.jitterBufferTarget ?? 'browser default'
   }
+  if(fixture) {
+    if(m.command==='play') $('fixture').play().catch(()=>playback('Press Play on TV'))
+    if(m.command==='pause') $('fixture').pause()
+    return
+  }
   if(m.command==='select') selectVideo(m.value)
+  if(m.command==='play' && !player) playback('Select a video on an embed-enabled receiver')
   if(m.command==='play') player?.playVideo?.()
   if(m.command==='pause') player?.pauseVideo?.()
 }

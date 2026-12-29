@@ -29,7 +29,9 @@ async function measure(){
   }
   await a.setLocalDescription(await a.createOffer())
   await b.setRemoteDescription(a.localDescription)
-  await b.setLocalDescription(await b.createAnswer())
+  const answer = await b.createAnswer()
+  if (process.env.PTIME === "10") answer.sdp = answer.sdp.replace("a=recvonly", "a=ptime:10\r\na=recvonly")
+  await b.setLocalDescription(answer)
   await a.setRemoteDescription(b.localDescription)
   for(let i=0;i<100 && a.connectionState!=='connected';i++) await wait(50)
   assert.equal(a.connectionState,'connected')
