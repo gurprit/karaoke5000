@@ -41,6 +41,10 @@ public class Main extends Activity {
             });
             box.addView(button);
         }
+        Button lab = new Button(this);
+        lab.setText("Local capture benchmark");
+        lab.setOnClickListener(v -> startActivity(new android.content.Intent(this,Capture.class)));
+        box.addView(lab);
         setContentView(box);
     }
     private boolean trusted(Uri uri) {
